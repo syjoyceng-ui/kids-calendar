@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Weekly Kids Activity Calendar</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito & Inter for warm, friendly family-planner readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome for crisp icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF8F5',
+            warmBorder: '#EBE5DC',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbar for sleek horizontal scrolling on tablet/small desktop */
+    ::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF8F5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6CEC2;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B8AEA0;
+    }
+
+    /* Smooth animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-card {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+
+    /* Print-friendly stylesheet for putting the weekly schedule on the fridge */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 0.4in;
+      }
+      body {
+        background-color: #ffffff !important;
+        color: #111827 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-grid {
+        display: grid !important;
+        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      .day-column {
+        min-height: auto !important;
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .activity-card {
+        box-shadow: none !important;
+        border: 1px solid #e5e7eb !important;
+        padding: 6px !important;
+        margin-bottom: 6px !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-cream text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Action Bar -->
+  <header class="bg-white border-b border-warmBorder sticky top-0 z-30 shadow-xs no-print">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-400 to-rose-400 text-white flex items-center justify-center shadow-sm text-xl">
+          <i class="fa-solid fa-calendar-heart fa-calendar-days"></i>
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 tracking-tight leading-none">
+            Kids Activity Calendar
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1" id="weekSubtitle">
+            Weekly Family Schedule &amp; Changes
+          </p>
+        </div>
+      </div>
+
+      <!-- Primary Toolbar Buttons -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <button onclick="openKidManagerModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition flex items-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-children text-indigo-500"></i>
+          <span>Manage Kids</span>
+        </button>
+
+        <button onclick="clearWeeklyChanges()" id="clearChangesBtn" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-medium text-sm transition flex items-center gap-2 cursor-pointer" title="Reset one-off weekly change notes while keeping regular activities">
+          <i class="fa-solid fa-rotate-left text-amber-600"></i>
+          <span class="hidden md:inline">Clear Weekly Change Notes</span>
+          <span class="md:hidden">Clear Notes</span>
+        </button>
+
+        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition flex items-center gap-2 cursor-pointer" title="Print weekly schedule for the fridge">
+          <i class="fa-solid fa-print text-slate-600"></i>
+          <span class="hidden sm:inline">Print</span>
+        </button>
+
+        <button onclick="openActivityModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition flex items-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-plus"></i>
+          <span>Add Activity</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Print-only Header -->
+  <div class="hidden print-only px-4 pt-2 pb-3 border-b border-slate-300 mb-3">
+    <div class="flex justify-between items-end">
+      <div>
+        <h1 class="font-display font-extrabold text-2xl text-slate-900">Weekly Kids Activity Schedule</h1>
+        <p class="text-xs text-slate-600" id="printLegend"></p>
+      </div>
+      <div class="text-xs text-slate-500" id="printDateStamp"></div>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Filter Bar & Kid Legend + Data Controls -->
+    <section class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-warmBorder shadow-2xs no-print">
+      <!-- Kid Filter Pills -->
+      <div class="flex items-center flex-wrap gap-2" id="kidFilterBar">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Filter:</span>
+        <!-- Dynamically populated -->
+      </div>
+
+      <!-- Right Utility Actions: Search & Sample/Reset -->
+      <div class="flex items-center flex-wrap gap-2">
+        <div class="relative flex-1 sm:flex-initial">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="searchInput" oninput="renderBoard()" placeholder="Search activities or notes..."
+            class="pl-8 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 w-full sm:w-52" />
+        </div>
+
+        <div class="relative">
+          <button onclick="toggleDataMenu()" id="dataMenuBtn" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-sliders"></i>
+            <span>Data</span>
+          </button>
+          <!-- Dropdown -->
+          <div id="dataMenuDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-40 text-sm">
+            <button onclick="loadSampleData(true); toggleDataMenu()" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-wand-magic-sparkles text-indigo-500 w-4"></i> Load Sample Data
+            </button>
+            <button onclick="openConfirmClearAll(); toggleDataMenu()" class="w-full text-left px-3.5 py-2 hover:bg-rose-50 text-rose-600 flex items-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-trash-can w-4"></i> Clear All Activities
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Weekly Changes & Reminders Summary Strip -->
+    <section id="changesSummarySection" class="hidden bg-gradient-to-r from-amber-50 via-orange-50/80 to-amber-50 border border-amber-300/80 rounded-2xl p-4 shadow-2xs">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs shadow-2xs">
+            <i class="fa-solid fa-bell"></i>
+          </span>
+          <h2 class="font-display font-bold text-amber-950 text-base">
+            This Week's Schedule Changes &amp; Reminders
+            <span id="changesCountBadge" class="ml-1.5 px-2 py-0.5 text-xs font-bold bg-amber-200/80 text-amber-900 rounded-full">0</span>
+          </h2>
+        </div>
+        <span class="text-xs text-amber-800/80 no-print">Click any reminder to edit or clear its note</span>
+      </div>
+      <div id="changesSummaryList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <!-- Dynamically populated -->
+      </div>
+    </section>
+
+    <!-- 7-Day Weekly Schedule Grid (Monday to Sunday) -->
+    <section aria-label="Weekly Schedule Grid">
+      <div id="weeklyGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3.5 print-grid">
+        <!-- 7 Day Columns rendered by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-4 text-center sm:text-left flex flex-col sm:flex-row justify-between items-center text-xs text-slate-400 border-t border-warmBorder/60 mt-6 no-print">
+    <p>All kids, schedules, and weekly notes are saved automatically in your browser.</p>
+    <p class="mt-1 sm:mt-0">Tip: Use <strong>Quick Note / Change</strong> on any card to flag pickup changes or cancellations.</p>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: Add / Edit Activity Modal                                    -->
+  <!-- ===================================================================== -->
+  <div id="activityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-100 overflow-hidden my-auto animate-card">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+            <i class="fa-solid fa-calendar-plus"></i>
+          </div>
+          <h3 id="activityModalTitle" class="font-display font-bold text-lg text-slate-900">Add Weekly Activity</h3>
+        </div>
+        <button onclick="closeActivityModal()" class="w-8 h-8 rounded-full hover:bg-slate-200/70 text-slate-500 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Form -->
+      <form id="activityForm" onsubmit="handleSaveActivity(event)" class="p-6 space-y-4">
+        <input type="hidden" id="editActivityId" value="" />
+
+        <!-- Child Selection -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Which Child?</label>
+          <div id="modalKidSelector" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Activity Title & Category -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="activityTitle" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Activity Name *</label>
+            <input type="text" id="activityTitle" required placeholder="e.g., Soccer Practice, Piano Lesson"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-sm" />
+          </div>
+          <div>
+            <label for="activityCategory" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Category</label>
+            <select id="activityCategory" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-sm bg-white">
+              <option value="sports">⚽ Sports</option>
+              <option value="music">🎵 Music</option>
+              <option value="academic">📚 Academic</option>
+              <option value="art">🎨 Art &amp; Craft</option>
+              <option value="playdate">🎈 Playdate</option>
+              <option value="other">⭐ Other</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Day(s) of the Week Multi-Select -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Day(s) of the Week *</label>
+            <span id="multiDayHint" class="text-[11px] text-indigo-600 font-medium">Select multiple for recurring days</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5" id="dayCheckboxes">
+            <!-- Mon - Sun toggle pills -->
+          </div>
+          <p id="dayErrorMsg" class="hidden text-xs text-rose-600 mt-1">Please select at least one day.</p>
+        </div>
+
+        <!-- Start & End Time -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="startTime" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Start Time *</label>
+            <input type="time" id="startTime" required value="16:00"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-sm" />
+          </div>
+          <div>
+            <label for="endTime" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">End Time</label>
+            <input type="time" id="endTime" value="17:00"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-sm" />
+          </div>
+        </div>
+
+        <!-- Location / Pickup Details -->
+        <div>
+          <label for="activityLocation" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Location / Pickup Info (Optional)</label>
+          <div class="relative">
+            <i class="fa-solid fa-location-dot text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="activityLocation" placeholder="e.g., Westside Field #2 • Dad picks up"
+              class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-sm" />
+          </div>
+        </div>
+
+        <!-- Schedule Change / Note Box -->
+        <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="hasChangeFlag" class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="hasChangeFlag" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 border-amber-300" />
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                Flag as Schedule Change / Alert
+              </span>
+            </label>
+          </div>
+          <div>
+            <input type="text" id="activityNote" placeholder="Note changes if any (e.g., Rescheduled to 4:30 PM, Bring shin guards!)"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-amber-200 focus:outline-none focus:ring-2 focus:ring-amber-400/40 text-sm" />
+          </div>
+        </div>
+
+        <!-- Submit Footer -->
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeActivityModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-medium text-sm cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm cursor-pointer">
+            Save Activity
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: Quick "Note Change" Popover Modal                            -->
+  <!-- ===================================================================== -->
+  <div id="quickNoteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden animate-card">
+      <div class="px-5 py-4 bg-amber-50 border-b border-amber-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </span>
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900">Note Schedule Change</h3>
+            <p id="quickNoteSubtitle" class="text-xs text-slate-600">Activity details</p>
+          </div>
+        </div>
+        <button onclick="closeQuickNoteModal()" class="w-8 h-8 rounded-full hover:bg-amber-200/50 text-slate-500 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveQuickNote(event)" class="p-5 space-y-4">
+        <input type="hidden" id="quickNoteActivityId" />
+
+        <!-- Quick Preset Chips -->
+        <div>
+          <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Quick Presets:</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="applyNotePreset('Canceled this week')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-medium cursor-pointer">
+              Canceled this week
+            </button>
+            <button type="button" onclick="applyNotePreset('Rescheduled +30 mins later')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-medium cursor-pointer">
+              +30 mins later
+            </button>
+            <button type="button" onclick="applyNotePreset('Different pickup parent today')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-medium cursor-pointer">
+              Pickup change
+            </button>
+            <button type="button" onclick="applyNotePreset('Bring special gear / uniform')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-medium cursor-pointer">
+              Bring gear
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="quickNoteInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Change Note / Reminder</label>
+          <textarea id="quickNoteInput" rows="2" placeholder="Type schedule change or reminder here..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+          <label for="quickNoteHighlight" class="flex items-center gap-2 cursor-pointer text-sm font-medium text-slate-700">
+            <input type="checkbox" id="quickNoteHighlight" checked class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500" />
+            <span>Highlight as Urgent Schedule Change</span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <button type="button" onclick="clearSingleQuickNote()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 px-2 py-1.5 cursor-pointer">
+            Clear Note
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeQuickNoteModal()" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm font-medium cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-xs cursor-pointer">
+              Save Note
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: Manage Kids Profiles Modal                                   -->
+  <!-- ===================================================================== -->
+  <div id="kidManagerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-100 overflow-hidden my-auto animate-card">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+            <i class="fa-solid fa-children"></i>
+          </div>
+          <h3 class="font-display font-bold text-lg text-slate-900">Manage Kids Profiles</h3>
+        </div>
+        <button onclick="closeKidManagerModal()" class="w-8 h-8 rounded-full hover:bg-slate-200/70 text-slate-500 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <!-- Existing Kids List -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Current Kids</h4>
+          <div id="kidsProfileList" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Add / Edit Kid Form -->
+        <form id="kidForm" onsubmit="handleSaveKid(event)" class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-3">
+          <input type="hidden" id="editKidId" value="" />
+          <div class="flex items-center justify-between">
+            <h4 id="kidFormTitle" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Add a Child</h4>
+            <button type="button" id="cancelKidEditBtn" onclick="resetKidForm()" class="hidden text-xs text-slate-500 hover:text-slate-700 underline cursor-pointer">
+              Cancel Edit
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Child's Name *</label>
+              <input type="text" id="kidNameInput" required placeholder="e.g., Noah"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Avatar Emoji</label>
+              <div class="flex items-center gap-1.5 flex-wrap" id="avatarPicker">
+                <!-- Emoji buttons -->
+              </div>
+              <input type="hidden" id="kidAvatarInput" value="🦁" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1.5">Color Theme</label>
+            <div class="flex items-center gap-2 flex-wrap" id="colorPicker">
+              <!-- Color swatches -->
+            </div>
+            <input type="hidden" id="kidColorInput" value="indigo" />
+          </div>
+
+          <div class="pt-1 flex justify-end">
+            <button type="submit" id="saveKidBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-2xs cursor-pointer">
+              Add Child
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: Custom Confirmation Dialog (Replaces browser confirm/alert)  -->
+  <!-- ===================================================================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-100 p-6 text-center space-y-4 animate-card">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-circle-exclamation"></i>
+      </div>
+      <div>
+        <h3 id="confirmTitle" class="font-display font-bold text-lg text-slate-900">Are you sure?</h3>
+        <p id="confirmMessage" class="text-sm text-slate-500 mt-1">This action cannot be undone.</p>
+      </div>
+      <div class="flex items-center justify-center gap-2.5 pt-2">
+        <button onclick="closeConfirmModal()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium cursor-pointer">
+          Cancel
+        </button>
+        <button id="confirmActionBtn" class="flex-1 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-xs cursor-pointer">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION (With Undo Support)                                -->
+  <!-- ===================================================================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // Constants & Design Tokens
+    // -------------------------------------------------------------------------
+    const STORAGE_KEY_KIDS = 'family_kids_calendar_kids_v1';
+    const STORAGE_KEY_ACTIVITIES = 'family_kids_calendar_activities_v1';
+
+    const DAYS_OF_WEEK = [
+      { key: 'Mon', label: 'Monday', short: 'Mon' },
+      { key: 'Tue', label: 'Tuesday', short: 'Tue' },
+      { key: 'Wed', label: 'Wednesday', short: 'Wed' },
+      { key: 'Thu', label: 'Thursday', short: 'Thu' },
+      { key: 'Fri', label: 'Friday', short: 'Fri' },
+      { key: 'Sat', label: 'Saturday', short: 'Sat' },
+      { key: 'Sun', label: 'Sunday', short: 'Sun' }
+    ];
+
+    const KID_COLORS = {
+      rose: {
+        name: 'Coral Pink',
+        swatch: 'bg-rose-400',
+        pillBg: 'bg-rose-100',
+        pillText: 'text-rose-800',
+        pillBorder: 'border-rose-300',
+        cardBorder: 'border-l-rose-400',
+        badgeBg: 'bg-rose-500 text-white',
+        softBg: 'bg-rose-50/70'
+      },
+      sky: {
+        name: 'Sky Blue',
+        swatch: 'bg-sky-400',
+        pillBg: 'bg-sky-100',
+        pillText: 'text-sky-800',
+        pillBorder: 'border-sky-300',
+        cardBorder: 'border-l-sky-400',
+        badgeBg: 'bg-sky-500 text-white',
+        softBg: 'bg-sky-50/70'
+      },
+      emerald: {
+        name: 'Mint Green',
+        swatch: 'bg-emerald-400',
+        pillBg: 'bg-emerald-100',
+        pillText: 'text-emerald-800',
+        pillBorder: 'border-emerald-300',
+        cardBorder: 'border-l-emerald-400',
+        badgeBg: 'bg-emerald-500 text-white',
+        softBg: 'bg-emerald-50/70'
+      },
+      violet: {
+        name: 'Lavender',
+        swatch: 'bg-violet-400',
+        pillBg: 'bg-violet-100',
+        pillText: 'text-violet-800',
+        pillBorder: 'border-violet-300',
+        cardBorder: 'border-l-violet-400',
+        badgeBg: 'bg-violet-500 text-white',
+        softBg: 'bg-violet-50/70'
+      },
+      amber: {
+        name: 'Sunshine',
+        swatch: 'bg-amber-400',
+        pillBg: 'bg-amber-100',
+        pillText: 'text-amber-800',
+        pillBorder: 'border-amber-300',
+        cardBorder: 'border-l-amber-400',
+        badgeBg: 'bg-amber-500 text-white',
+        softBg: 'bg-amber-50/70'
+      },
+      indigo: {
+        name: 'Periwinkle',
+        swatch: 'bg-indigo-400',
+        pillBg: 'bg-indigo-100',
+        pillText: 'text-indigo-800',
+        pillBorder: 'border-indigo-300',
+        cardBorder: 'border-l-indigo-400',
+        badgeBg: 'bg-indigo-500 text-white',
+        softBg: 'bg-indigo-50/70'
+      }
+    };
+
+    const AVATAR_OPTIONS = ['🦄', '🦖', '🦁', '🐼', '🦊', '🚀', '🎨', '⚽', '🐬', '🦋'];
+
+    const CATEGORY_META = {
+      sports: { emoji: '⚽', label: 'Sports', bg: 'bg-emerald-50 text-emerald-700' },
+      music: { emoji: '🎵', label: 'Music', bg: 'bg-purple-50 text-purple-700' },
+      academic: { emoji: '📚', label: 'Academic', bg: 'bg-blue-50 text-blue-700' },
+      art: { emoji: '🎨', label: 'Art', bg: 'bg-pink-50 text-pink-700' },
+      playdate: { emoji: '🎈', label: 'Playdate', bg: 'bg-orange-50 text-orange-700' },
+      other: { emoji: '⭐', label: 'Other', bg: 'bg-slate-100 text-slate-700' }
+    };
+
+    // -------------------------------------------------------------------------
+    // Application State
+    // -------------------------------------------------------------------------
+    let kids = [];
+    let activities = [];
+    let selectedKidFilter = 'ALL';
+    let lastDeletedActivity = null; // For Undo toast
+
+    // -------------------------------------------------------------------------
+    // Initialization & Persistence
+    // -------------------------------------------------------------------------
+    function initApp() {
+      try {
+        const savedKids = localStorage.getItem(STORAGE_KEY_KIDS);
+        const savedActivities = localStorage.getItem(STORAGE_KEY_ACTIVITIES);
+
+        if (savedKids && savedActivities) {
+          kids = JSON.parse(savedKids);
+          activities = JSON.parse(savedActivities);
+        } else {
+          loadSampleData(false);
+        }
+      } catch (err) {
+        console.error('Error reading localStorage:', err);
+        loadSampleData(false);
+      }
+
+      updateHeaderDateInfo();
+      buildDayCheckboxes();
+      buildAvatarAndColorPickers();
+      renderAll();
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_KIDS, JSON.stringify(kids));
+        localStorage.setItem(STORAGE_KEY_ACTIVITIES, JSON.stringify(activities));
+      } catch (err) {
+        console.error('Error saving to localStorage:', err);
+        showToast('Could not save changes to browser storage.', 'error');
+      }
+    }
+
+    function loadSampleData(notify = true) {
+      kids = [
+        { id: 'kid-maya', name: 'Maya', color: 'rose', avatar: '🦄' },
+        { id: 'kid-leo', name: 'Leo', color: 'sky', avatar: '🦖' }
+      ];
+
+      activities = [
+        {
+          id: 'act-1',
+          kidId: 'kid-maya',
+          day: 'Mon',
+          title: 'Ballet & Dance Class',
+          category: 'art',
+          startTime: '16:00',
+          endTime: '17:00',
+          location: 'Studio B • Mom picks up',
+          note: '',
+          hasChange: false
+        },
+        {
+          id: 'act-2',
+          kidId: 'kid-leo',
+          day: 'Mon',
+          title: 'Junior Soccer Practice',
+          category: 'sports',
+          startTime: '16:30',
+          endTime: '17:45',
+          location: 'Oak Park Field #2',
+          note: 'Coach Sarah away — rescheduled to 4:45 PM & bring shin guards!',
+          hasChange: true
+        },
+        {
+          id: 'act-3',
+          kidId: 'kid-maya',
+          day: 'Tue',
+          title: 'Piano Lesson',
+          category: 'music',
+          startTime: '15:45',
+          endTime: '16:30',
+          location: 'Ms. Clara’s Music Room',
+          note: 'Bring recital sheet music',
+          hasChange: false
+        },
+        {
+          id: 'act-4',
+          kidId: 'kid-leo',
+          day: 'Wed',
+          title: 'Junior Soccer Practice',
+          category: 'sports',
+          startTime: '16:30',
+          endTime: '17:45',
+          location: 'Oak Park Field #2',
+          note: '',
+          hasChange: false
+        },
+        {
+          id: 'act-5',
+          kidId: 'kid-maya',
+          day: 'Wed',
+          title: 'STEM Robotics Club',
+          category: 'academic',
+          startTime: '15:30',
+          endTime: '16:45',
+          location: 'School Library Lab',
+          note: 'Canceled this week due to school fair',
+          hasChange: true
+        },
+        {
+          id: 'act-6',
+          kidId: 'kid-leo',
+          day: 'Thu',
+          title: 'Swim Lessons (Level 3)',
+          category: 'sports',
+          startTime: '17:00',
+          endTime: '17:45',
+          location: 'Community Aquatic Center',
+          note: 'Dad doing drop-off & pickup',
+          hasChange: false
+        },
+        {
+          id: 'act-7',
+          kidId: 'kid-maya',
+          day: 'Fri',
+          title: 'Art & Pottery Workshop',
+          category: 'art',
+          startTime: '16:00',
+          endTime: '17:15',
+          location: 'Creative Hands Studio',
+          note: '',
+          hasChange: false
+        },
+        {
+          id: 'act-8',
+          kidId: 'kid-leo',
+          day: 'Sat',
+          title: 'Saturday Soccer Match',
+          category: 'sports',
+          startTime: '09:30',
+          endTime: '10:45',
+          location: 'Northside Turf Pitch',
+          note: 'Wear blue away jersey • Arrive 15m early',
+          hasChange: true
+        },
+        {
+          id: 'act-9',
+          kidId: 'kid-maya',
+          day: 'Sat',
+          title: 'Playdate with Chloe',
+          category: 'playdate',
+          startTime: '14:00',
+          endTime: '16:30',
+          location: 'Chloe’s House (42 Maple St)',
+          note: '',
+          hasChange: false
+        },
+        {
+          id: 'act-10',
+          kidId: 'kid-leo',
+          day: 'Sun',
+          title: 'Family Bike Ride & Picnic',
+          category: 'other',
+          startTime: '10:30',
+          endTime: '12:30',
+          location: 'Lakeside Trail',
+          note: 'Pack helmets and water bottles',
+          hasChange: false
+        }
+      ];
+
+      selectedKidFilter = 'ALL';
+      saveData();
+      renderAll();
+      if (notify) {
+        showToast('Sample family schedule loaded!');
+      }
+    }
+
+    function updateHeaderDateInfo() {
+      const now = new Date();
+      // Compute Monday of current week
+      const dayOfWeek = now.getDay(); // 0 (Sun) - 6 (Sat)
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = new Date(now);
+      monday.setDate(now.getDate() + diffToMonday);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      const opts = { month: 'short', day: 'numeric' };
+      const rangeStr = `${monday.toLocaleDateString('en-US', opts)} – ${sunday.toLocaleDateString('en-US', opts)}, ${sunday.getFullYear()}`;
+      document.getElementById('weekSubtitle').textContent = `Week of ${rangeStr} • Weekly Family Planner`;
+      document.getElementById('printDateStamp').textContent = `Week of ${rangeStr}`;
+    }
+
+    // -------------------------------------------------------------------------
+    // Render Orchestration
+    // -------------------------------------------------------------------------
+    function renderAll() {
+      renderKidFilters();
+      renderChangesSummary();
+      renderBoard();
+      updatePrintLegend();
+    }
+
+    function updatePrintLegend() {
+      const legendEl = document.getElementById('printLegend');
+      if (!legendEl) return;
+      legendEl.textContent = kids.map(k => `${k.avatar} ${k.name}`).join('   •   ');
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. Kid Filter Pills
+    // -------------------------------------------------------------------------
+    function renderKidFilters() {
+      const container = document.getElementById('kidFilterBar');
+      const allActive = selectedKidFilter === 'ALL';
+
+      let html = `
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Filter:</span>
+        <button onclick="setKidFilter('ALL')"
+          class="px-3.5 py-1.5 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer ${
+            allActive
+              ? 'bg-slate-800 text-white shadow-xs'
+              : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+          }">
+          <span>👨‍👩‍👧‍👦 All Kids</span>
+          <span class="text-xs opacity-75">(${activities.length})</span>
+        </button>
+      `;
+
+      kids.forEach(kid => {
+        const theme = KID_COLORS[kid.color] || KID_COLORS.indigo;
+        const count = activities.filter(a => a.kidId === kid.id).length;
+        const isActive = selectedKidFilter === kid.id;
+
+        html += `
+          <button onclick="setKidFilter('${kid.id}')"
+            class="px-3.5 py-1.5 rounded-xl text-sm font-semibold border transition flex items-center gap-1.5 cursor-pointer ${
+              isActive
+                ? `${theme.pillBg} ${theme.pillText} ${theme.pillBorder} ring-2 ring-offset-1 ring-slate-300 shadow-2xs`
+                : `bg-white hover:${theme.softBg} text-slate-700 border-slate-200`
+            }">
+            <span>${kid.avatar}</span>
+            <span>${escapeHtml(kid.name)}</span>
+            <span class="text-xs opacity-75">(${count})</span>
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function setKidFilter(kidId) {
+      selectedKidFilter = kidId;
+      renderAll();
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. Weekly Changes & Reminders Summary Strip
+    // -------------------------------------------------------------------------
+    function renderChangesSummary() {
+      const section = document.getElementById('changesSummarySection');
+      const listEl = document.getElementById('changesSummaryList');
+      const countBadge = document.getElementById('changesCountBadge');
+
+      const dayOrder = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 };
+
+      const flaggedActivities = activities
+        .filter(a => a.hasChange && (selectedKidFilter === 'ALL' || a.kidId === selectedKidFilter))
+        .sort((a, b) => (dayOrder[a.day] - dayOrder[b.day]) || a.startTime.localeCompare(b.startTime));
+
+      if (flaggedActivities.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      section.classList.remove('hidden');
+      countBadge.textContent = flaggedActivities.length;
+
+      listEl.innerHTML = flaggedActivities.map(act => {
+        const kid = kids.find(k => k.id === act.kidId) || { name: 'Child', avatar: '🧒', color: 'indigo' };
+        const theme = KID_COLORS[kid.color] || KID_COLORS.indigo;
+
+        return `
+          <div onclick="openQuickNoteModal('${act.id}')"
+            class="bg-white/95 hover:bg-white border border-amber-300/90 rounded-xl p-2.5 flex items-start gap-2.5 shadow-2xs cursor-pointer transition group">
+            <span class="px-2 py-0.5 rounded-lg text-xs font-bold ${theme.pillBg} ${theme.pillText} shrink-0 mt-0.5">
+              ${act.day}
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800 truncate">
+                <span>${kid.avatar} ${escapeHtml(kid.name)}:</span>
+                <span class="truncate">${escapeHtml(act.title)}</span>
+                <span class="text-slate-400 font-normal shrink-0">(${formatTime(act.startTime)})</span>
+              </div>
+              <p class="text-xs text-amber-900 font-medium mt-0.5 leading-snug">
+                <i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1"></i>
+                ${act.note ? escapeHtml(act.note) : 'Marked as schedule change'}
+              </p>
+            </div>
+            <i class="fa-solid fa-pen text-[11px] text-amber-400 group-hover:text-amber-600 mt-1 no-print"></i>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Weekly 7-Day Schedule Grid
+    // -------------------------------------------------------------------------
+    function renderBoard() {
+      const grid = document.getElementById('weeklyGrid');
+      const searchQuery = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+      // Identify today's day short name (Mon..Sun)
+      const todayIndex = new Date().getDay(); // 0=Sun..6=Sat
+      const dayNamesMap = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const todayKey = dayNamesMap[todayIndex];
+
+      grid.innerHTML = DAYS_OF_WEEK.map(dayObj => {
+        const isToday = dayObj.key === todayKey;
+
+        // Filter & sort chronologically by startTime
+        const dayActivities = activities
+          .filter(act => act.day === dayObj.key)
+          .filter(act => selectedKidFilter === 'ALL' || act.kidId === selectedKidFilter)
+          .filter(act => {
+            if (!searchQuery) return true;
+            const kid = kids.find(k => k.id === act.kidId);
+            const haystack = `${act.title} ${act.location || ''} ${act.note || ''} ${kid ? kid.name : ''}`.toLowerCase();
+            return haystack.includes(searchQuery);
+          })
+          .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+        const cardsHtml = dayActivities.length > 0
+          ? dayActivities.map(act => renderActivityCard(act)).join('')
+          : `
+            <div class="flex-1 flex flex-col items-center justify-center py-8 px-3 text-center border-2 border-dashed border-slate-200/70 rounded-2xl bg-slate-50/40">
+              <span class="text-xl opacity-40 mb-1">🌤️</span>
+              <p class="text-xs font-medium text-slate-400">Free day!</p>
+              <button onclick="openActivityModal('${dayObj.key}')" class="mt-2 text-xs font-semibold text-indigo-600 hover:text-indigo-700 hover:underline no-print cursor-pointer">
+                + Add activity
+              </button>
+            </div>
+          `;
+
+        return `
+          <div class="day-column bg-white rounded-2xl border ${isToday ? 'border-indigo-300 ring-2 ring-indigo-500/15' : 'border-warmBorder'} shadow-2xs flex flex-col min-h-[340px] overflow-hidden">
+            <!-- Day Column Header -->
+            <div class="px-3.5 py-2.5 border-b ${isToday ? 'bg-indigo-50/80 border-indigo-100' : 'bg-slate-50/80 border-slate-100'} flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <h3 class="font-display font-extrabold text-sm sm:text-base ${isToday ? 'text-indigo-900' : 'text-slate-800'}">
+                  ${dayObj.label}
+                </h3>
+                ${isToday ? '<span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-indigo-600 text-white rounded-md no-print">Today</span>' : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-semibold text-slate-400">${dayActivities.length}</span>
+                <button onclick="openActivityModal('${dayObj.key}')" title="Add activity on ${dayObj.label}"
+                  class="w-6 h-6 rounded-lg hover:bg-slate-200/80 text-slate-500 hover:text-indigo-600 flex items-center justify-center text-xs transition no-print cursor-pointer">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Activities Stack -->
+            <div class="p-2.5 flex-1 flex flex-col gap-2.5">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderActivityCard(act) {
+      const kid = kids.find(k => k.id === act.kidId) || { name: 'Child', avatar: '🧒', color: 'indigo' };
+      const theme = KID_COLORS[kid.color] || KID_COLORS.indigo;
+      const cat = CATEGORY_META[act.category] || CATEGORY_META.other;
+      const isCanceled = act.hasChange && act.note && act.note.toLowerCase().includes('cancel');
+
+      return `
+        <article class="activity-card animate-card group relative rounded-xl border ${
+          act.hasChange
+            ? 'border-amber-300 bg-amber-50/35 ring-1 ring-amber-300/60'
+            : 'border-slate-200/90 bg-white hover:border-slate-300'
+        } border-l-4 ${theme.cardBorder} p-3 shadow-2xs transition">
+
+          <!-- Top Row: Kid Badge & Time -->
+          <div class="flex items-center justify-between gap-1.5 mb-1.5">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${theme.pillBg} ${theme.pillText}">
+              <span>${kid.avatar}</span>
+              <span>${escapeHtml(kid.name)}</span>
+            </span>
+
+            <span class="text-[11px] font-semibold text-slate-500 tabular-nums">
+              ${formatTime(act.startTime)}${act.endTime ? ` – ${formatTime(act.endTime)}` : ''}
+            </span>
+          </div>
+
+          <!-- Activity Title & Category -->
+          <div class="flex items-start gap-1.5">
+            <span class="text-sm leading-tight mt-0.5" title="${cat.label}">${cat.emoji}</span>
+            <h4 class="font-display font-bold text-sm text-slate-900 leading-snug ${isCanceled ? 'line-through text-slate-400' : ''}">
+              ${escapeHtml(act.title)}
+            </h4>
+          </div>
+
+          <!-- Location / Pickup -->
+          ${act.location ? `
+            <p class="text-[11px] text-slate-500 mt-1.5 flex items-start gap-1.5 leading-tight">
+              <i class="fa-solid fa-location-dot text-slate-400 mt-0.5 shrink-0"></i>
+              <span>${escapeHtml(act.location)}</span>
+            </p>
+          ` : ''}
+
+          <!-- Schedule Change / Note Banner -->
+          ${(act.hasChange || act.note) ? `
+            <div class="mt-2 px-2.5 py-1.5 rounded-lg text-[11px] leading-snug flex items-start gap-1.5 ${
+              act.hasChange
+                ? 'bg-amber-100/90 text-amber-950 border border-amber-300/80 font-medium'
+                : 'bg-slate-100 text-slate-600'
+            }">
+              <i class="fa-solid ${act.hasChange ? 'fa-triangle-exclamation text-amber-600' : 'fa-note-sticky text-slate-400'} mt-0.5 shrink-0"></i>
+              <span>${escapeHtml(act.note || 'Schedule change flagged')}</span>
+            </div>
+          ` : ''}
+
+          <!-- Quick Action Controls (Visible on hover or touch-accessible) -->
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-1 no-print">
+            <button onclick="openQuickNoteModal('${act.id}')"
+              class="px-2 py-1 rounded-lg text-[11px] font-semibold transition flex items-center gap-1 cursor-pointer ${
+                act.hasChange
+                  ? 'bg-amber-200/80 hover:bg-amber-300/80 text-amber-950'
+                  : 'bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-900'
+              }" title="Flag schedule change or add a quick note">
+              <i class="fa-solid fa-bell text-[10px]"></i>
+              <span>${act.hasChange ? 'Edit Change' : 'Note Change'}</span>
+            </button>
+
+            <div class="flex items-center gap-1">
+              <button onclick="openEditActivityModal('${act.id}')" title="Edit full activity details"
+                class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-indigo-600 flex items-center justify-center text-xs transition cursor-pointer">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button onclick="deleteActivity('${act.id}')" title="Delete activity"
+                class="w-7 h-7 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center text-xs transition cursor-pointer">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. Add & Edit Activity Modal Logic
+    // -------------------------------------------------------------------------
+    function buildDayCheckboxes() {
+      const container = document.getElementById('dayCheckboxes');
+      container.innerHTML = DAYS_OF_WEEK.map(d => `
+        <label class="cursor-pointer select-none">
+          <input type="checkbox" name="activityDays" value="${d.key}" class="peer sr-only" />
+          <div class="py-2 text-center rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">
+            ${d.short}
+          </div>
+        </label>
+      `).join('');
+    }
+
+    function renderModalKidSelector(selectedId = null) {
+      const container = document.getElementById('modalKidSelector');
+      if (kids.length === 0) {
+        container.innerHTML = `<p class="text-xs text-rose-600 col-span-3">Please add a child in "Manage Kids" first.</p>`;
+        return;
+      }
+      const defaultId = selectedId || (selectedKidFilter !== 'ALL' ? selectedKidFilter : kids[0].id);
+
+      container.innerHTML = kids.map(kid => {
+        const theme = KID_COLORS[kid.color] || KID_COLORS.indigo;
+        const checked = kid.id === defaultId ? 'checked' : '';
+        return `
+          <label class="cursor-pointer select-none">
+            <input type="radio" name="selectedKid" value="${kid.id}" ${checked} class="peer sr-only" />
+            <div class="px-3 py-2 rounded-xl border border-slate-200 bg-white peer-checked:${theme.pillBg} peer-checked:${theme.pillBorder} peer-checked:${theme.pillText} peer-checked:ring-2 peer-checked:ring-indigo-500/20 flex items-center gap-2 text-sm font-semibold transition">
+              <span>${kid.avatar}</span>
+              <span class="truncate">${escapeHtml(kid.name)}</span>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function openActivityModal(preselectedDay = null) {
+      if (kids.length === 0) {
+        showToast('Add a child profile first!', 'info');
+        openKidManagerModal();
+        return;
+      }
+
+      document.getElementById('editActivityId').value = '';
+      document.getElementById('activityModalTitle').textContent = 'Add Weekly Activity';
+      document.getElementById('multiDayHint').classList.remove('hidden');
+      document.getElementById('activityForm').reset();
+      document.getElementById('startTime').value = '16:00';
+      document.getElementById('endTime').value = '17:00';
+      document.getElementById('dayErrorMsg').classList.add('hidden');
+
+      renderModalKidSelector();
+
+      // Check preselected day if clicked "+" on a specific day column
+      const checkboxes = document.querySelectorAll('input[name="activityDays"]');
+      checkboxes.forEach(cb => {
+        cb.checked = preselectedDay ? cb.value === preselectedDay : cb.value === 'Mon';
+      });
+
+      const modal = document.getElementById('activityModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('activityTitle').focus(), 50);
+    }
+
+    function openEditActivityModal(activityId) {
+      const act = activities.find(a => a.id === activityId);
+      if (!act) return;
+
+      document.getElementById('editActivityId').value = act.id;
+      document.getElementById('activityModalTitle').textContent = 'Edit Activity';
+      document.getElementById('multiDayHint').classList.add('hidden');
+      document.getElementById('dayErrorMsg').classList.add('hidden');
+
+      renderModalKidSelector(act.kidId);
+      document.getElementById('activityTitle').value = act.title;
+      document.getElementById('activityCategory').value = act.category || 'other';
+      document.getElementById('startTime').value = act.startTime;
+      document.getElementById('endTime').value = act.endTime || '';
+      document.getElementById('activityLocation').value = act.location || '';
+      document.getElementById('hasChangeFlag').checked = !!act.hasChange;
+      document.getElementById('activityNote').value = act.note || '';
+
+      const checkboxes = document.querySelectorAll('input[name="activityDays"]');
+      checkboxes.forEach(cb => {
+        cb.checked = cb.value === act.day;
+      });
+
+      const modal = document.getElementById('activityModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeActivityModal() {
+      const modal = document.getElementById('activityModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveActivity(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editActivityId').value;
+      const selectedKidInput = document.querySelector('input[name="selectedKid"]:checked');
+      const selectedDays = Array.from(document.querySelectorAll('input[name="activityDays"]:checked')).map(cb => cb.value);
+
+      if (selectedDays.length === 0) {
+        document.getElementById('dayErrorMsg').classList.remove('hidden');
+        return;
+      }
+
+      const kidId = selectedKidInput ? selectedKidInput.value : kids[0].id;
+      const title = document.getElementById('activityTitle').value.trim();
+      const category = document.getElementById('activityCategory').value;
+      const startTime = document.getElementById('startTime').value;
+      const endTime = document.getElementById('endTime').value;
+      const location = document.getElementById('activityLocation').value.trim();
+      const hasChange = document.getElementById('hasChangeFlag').checked;
+      const note = document.getElementById('activityNote').value.trim();
+
+      if (editId) {
+        // Update existing activity (and if additional days were checked, create copies for extra days)
+        const idx = activities.findIndex(a => a.id === editId);
+        if (idx !== -1) {
+          activities[idx] = {
+            ...activities[idx],
+            kidId,
+            day: selectedDays[0],
+            title,
+            category,
+            startTime,
+            endTime,
+            location,
+            hasChange,
+            note
+          };
+          // If user checked extra days while editing, add them too
+          for (let i = 1; i < selectedDays.length; i++) {
+            activities.push({
+              id: 'act-' + Date.now() + '-' + i,
+              kidId,
+              day: selectedDays[i],
+              title,
+              category,
+              startTime,
+              endTime,
+              location,
+              hasChange,
+              note
+            });
+          }
+        }
+        showToast('Activity updated!');
+      } else {
+        // Create one entry per selected day
+        selectedDays.forEach((dayKey, index) => {
+          activities.push({
+            id: 'act-' + Date.now() + '-' + index,
+            kidId,
+            day: dayKey,
+            title,
+            category,
+            startTime,
+            endTime,
+            location,
+            hasChange,
+            note
+          });
+        });
+        showToast(selectedDays.length > 1 ? `Added across ${selectedDays.length} days!` : 'Activity added!');
+      }
+
+      saveData();
+      closeActivityModal();
+      renderAll();
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. Quick "Note Change" Modal Logic
+    // -------------------------------------------------------------------------
+    function openQuickNoteModal(activityId) {
+      const act = activities.find(a => a.id === activityId);
+      if (!act) return;
+      const kid = kids.find(k => k.id === act.kidId);
+
+      document.getElementById('quickNoteActivityId').value = act.id;
+      document.getElementById('quickNoteSubtitle').textContent = `${kid ? kid.name + ' • ' : ''}${act.day} at ${formatTime(act.startTime)} — ${act.title}`;
+      document.getElementById('quickNoteInput').value = act.note || '';
+      document.getElementById('quickNoteHighlight').checked = act.note ? !!act.hasChange : true;
+
+      const modal = document.getElementById('quickNoteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('quickNoteInput').focus(), 50);
+    }
+
+    function closeQuickNoteModal() {
+      const modal = document.getElementById('quickNoteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function applyNotePreset(text) {
+      const input = document.getElementById('quickNoteInput');
+      input.value = text;
+      document.getElementById('quickNoteHighlight').checked = true;
+      input.focus();
+    }
+
+    function saveQuickNote(e) {
+      e.preventDefault();
+      const id = document.getElementById('quickNoteActivityId').value;
+      const noteText = document.getElementById('quickNoteInput').value.trim();
+      const highlight = document.getElementById('quickNoteHighlight').checked;
+
+      const idx = activities.findIndex(a => a.id === id);
+      if (idx !== -1) {
+        activities[idx].note = noteText;
+        activities[idx].hasChange = noteText.length > 0 ? highlight : false;
+        saveData();
+        renderAll();
+        showToast('Schedule note updated!');
+      }
+      closeQuickNoteModal();
+    }
+
+    function clearSingleQuickNote() {
+      const id = document.getElementById('quickNoteActivityId').value;
+      const idx = activities.findIndex(a => a.id === id);
+      if (idx !== -1) {
+        activities[idx].note = '';
+        activities[idx].hasChange = false;
+        saveData();
+        renderAll();
+        showToast('Note cleared');
+      }
+      closeQuickNoteModal();
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. Delete, Reset Weekly Notes, & Clear All Controls
+    // -------------------------------------------------------------------------
+    function deleteActivity(activityId) {
+      const idx = activities.findIndex(a => a.id === activityId);
+      if (idx === -1) return;
+
+      lastDeletedActivity = { ...activities[idx] };
+      activities.splice(idx, 1);
+      saveData();
+      renderAll();
+
+      showToast(`Deleted "${lastDeletedActivity.title}"`, 'undo');
+    }
+
+    function undoLastDelete() {
+      if (!lastDeletedActivity) return;
+      activities.push(lastDeletedActivity);
+      lastDeletedActivity = null;
+      saveData();
+      renderAll();
+      showToast('Activity restored!');
+    }
+
+    function clearWeeklyChanges() {
+      const flaggedCount = activities.filter(a => a.hasChange || a.note).length;
+      if (flaggedCount === 0) {
+        showToast('No weekly change notes to clear.');
+        return;
+      }
+
+      openConfirmDialog(
+        'Clear Weekly Change Notes?',
+        `This will clear ${flaggedCount} one-off weekly change note(s) and alert highlights while keeping all core recurring activities intact.`,
+        () => {
+          activities = activities.map(act => ({
+            ...act,
+            hasChange: false,
+            note: ''
+          }));
+          saveData();
+          renderAll();
+          showToast('Weekly change notes cleared for a fresh week!');
+        }
+      );
+    }
+
+    function openConfirmClearAll() {
+      openConfirmDialog(
+        'Clear All Activities?',
+        'This will remove every scheduled activity from the calendar. Your kid profiles will remain.',
+        () => {
+          activities = [];
+          saveData();
+          renderAll();
+          showToast('All activities cleared.');
+        }
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. Kid Profile Management Modal
+    // -------------------------------------------------------------------------
+    function buildAvatarAndColorPickers() {
+      const avatarContainer = document.getElementById('avatarPicker');
+      avatarContainer.innerHTML = AVATAR_OPTIONS.map((emoji, idx) => `
+        <button type="button" onclick="selectAvatar('${emoji}')" data-avatar="${emoji}"
+          class="avatar-btn w-8 h-8 rounded-lg border ${idx === 0 ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white'} hover:bg-slate-100 flex items-center justify-center text-base cursor-pointer">
+          ${emoji}
+        </button>
+      `).join('');
+
+      const colorContainer = document.getElementById('colorPicker');
+      colorContainer.innerHTML = Object.entries(KID_COLORS).map(([key, val], idx) => `
+        <button type="button" onclick="selectKidColor('${key}')" data-color="${key}" title="${val.name}"
+          class="color-btn w-7 h-7 rounded-full ${val.swatch} ${idx === 0 ? 'ring-2 ring-offset-2 ring-slate-800' : 'opacity-80 hover:opacity-100'} transition cursor-pointer">
+        </button>
+      `).join('');
+    }
+
+    function selectAvatar(emoji) {
+      document.getElementById('kidAvatarInput').value = emoji;
+      document.querySelectorAll('.avatar-btn').forEach(btn => {
+        if (btn.dataset.avatar === emoji) {
+          btn.classList.add('border-indigo-500', 'bg-indigo-50');
+          btn.classList.remove('border-slate-200', 'bg-white');
+        } else {
+          btn.classList.remove('border-indigo-500', 'bg-indigo-50');
+          btn.classList.add('border-slate-200', 'bg-white');
+        }
+      });
+    }
+
+    function selectKidColor(colorKey) {
+      document.getElementById('kidColorInput').value = colorKey;
+      document.querySelectorAll('.color-btn').forEach(btn => {
+        if (btn.dataset.color === colorKey) {
+          btn.classList.add('ring-2', 'ring-offset-2', 'ring-slate-800', 'opacity-100');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-2', 'ring-slate-800', 'opacity-100');
+          btn.classList.add('opacity-80');
+        }
+      });
+    }
+
+    function openKidManagerModal() {
+      resetKidForm();
+      renderKidsProfileList();
+      const modal = document.getElementById('kidManagerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeKidManagerModal() {
+      const modal = document.getElementById('kidManagerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderKidsProfileList() {
+      const container = document.getElementById('kidsProfileList');
+      if (kids.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-400 italic">No children added yet. Add one below!</p>`;
+        return;
+      }
+
+      container.innerHTML = kids.map(kid => {
+        const theme = KID_COLORS[kid.color] || KID_COLORS.indigo;
+        const count = activities.filter(a => a.kidId === kid.id).length;
+
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-white">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl ${theme.pillBg} flex items-center justify-center text-lg">${kid.avatar}</span>
+              <div>
+                <p class="font-display font-bold text-sm text-slate-900">${escapeHtml(kid.name)}</p>
+                <p class="text-xs text-slate-400">${count} scheduled activit${count === 1 ? 'y' : 'ies'}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="startEditKid('${kid.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium cursor-pointer">
+                Edit
+              </button>
+              <button onclick="deleteKidProfile('${kid.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-medium cursor-pointer">
+                Remove
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startEditKid(kidId) {
+      const kid = kids.find(k => k.id === kidId);
+      if (!kid) return;
+      document.getElementById('editKidId').value = kid.id;
+      document.getElementById('kidFormTitle').textContent = `Edit ${kid.name}`;
+      document.getElementById('saveKidBtn').textContent = 'Save Changes';
+      document.getElementById('cancelKidEditBtn').classList.remove('hidden');
+      document.getElementById('kidNameInput').value = kid.name;
+      selectAvatar(kid.avatar);
+      selectKidColor(kid.color);
+    }
+
+    function resetKidForm() {
+      document.getElementById('editKidId').value = '';
+      document.getElementById('kidFormTitle').textContent = 'Add a Child';
+      document.getElementById('saveKidBtn').textContent = 'Add Child';
+      document.getElementById('cancelKidEditBtn').classList.add('hidden');
+      document.getElementById('kidNameInput').value = '';
+      selectAvatar(AVATAR_OPTIONS[kids.length % AVATAR_OPTIONS.length]);
+      const colorKeys = Object.keys(KID_COLORS);
+      selectKidColor(colorKeys[kids.length % colorKeys.length]);
+    }
+
+    function handleSaveKid(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editKidId').value;
+      const name = document.getElementById('kidNameInput').value.trim();
+      const avatar = document.getElementById('kidAvatarInput').value;
+      const color = document.getElementById('kidColorInput').value;
+
+      if (!name) return;
+
+      if (editId) {
+        const idx = kids.findIndex(k => k.id === editId);
+        if (idx !== -1) {
+          kids[idx] = { ...kids[idx], name, avatar, color };
+          showToast(`Updated ${name}'s profile!`);
+        }
+      } else {
+        kids.push({
+          id: 'kid-' + Date.now(),
+          name,
+          avatar,
+          color
+        });
+        showToast(`Added ${name} to the calendar!`);
+      }
+
+      saveData();
+      resetKidForm();
+      renderKidsProfileList();
+      renderAll();
+    }
+
+    function deleteKidProfile(kidId) {
+      const kid = kids.find(k => k.id === kidId);
+      if (!kid) return;
+      const count = activities.filter(a => a.kidId === kidId).length;
+
+      openConfirmDialog(
+        `Remove ${kid.name}?`,
+        `This will also remove ${kid.name}'s ${count} scheduled activit${count === 1 ? 'y' : 'ies'}.`,
+        () => {
+          kids = kids.filter(k => k.id !== kidId);
+          activities = activities.filter(a => a.kidId !== kidId);
+          if (selectedKidFilter === kidId) {
+            selectedKidFilter = 'ALL';
+          }
+          saveData();
+          renderKidsProfileList();
+          renderAll();
+          showToast(`Removed ${kid.name}.`);
+        }
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // Utilities: Confirm Dialog, Dropdown, Toast, Formatting
+    // -------------------------------------------------------------------------
+    let pendingConfirmCallback = null;
+
+    function openConfirmDialog(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      pendingConfirmCallback = onConfirm;
+
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmCallback = null;
+    }
+
+    document.getElementById('confirmActionBtn').addEventListener('click', () => {
+      if (typeof pendingConfirmCallback === 'function') {
+        pendingConfirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    function toggleDataMenu() {
+      document.getElementById('dataMenuDropdown').classList.toggle('hidden');
+    }
+
+    // Close dropdown when clicking outside
+    window.addEventListener('click', (e) => {
+      const btn = document.getElementById('dataMenuBtn');
+      const menu = document.getElementById('dataMenuDropdown');
+      if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-lg flex items-center gap-3 text-sm animate-card';
+
+      const undoBtn = type === 'undo'
+        ? `<button onclick="undoLastDelete(); this.parentElement.remove();" class="px-2.5 py-1 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold cursor-pointer">Undo</button>`
+        : '';
+
+      toast.innerHTML = `
+        <i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation text-rose-400' : 'fa-circle-check text-emerald-400'}"></i>
+        <span>${escapeHtml(message)}</span>
+        ${undoBtn}
+      `;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 250);
+        }
+      }, type === 'undo' ? 5000 : 2800);
+    }
+
+    function formatTime(time24) {
+      if (!time24) return '';
+      const [hStr, mStr] = time24.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${mStr} ${ampm}`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Boot application on load
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
